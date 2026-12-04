@@ -92,9 +92,14 @@ static bool hold_tap(keyrecord_t *record, uint16_t held) {
     return false;
 }
 
-static void solid(uint8_t h, uint8_t s, uint8_t v) {
-    rgb_matrix_mode(RGB_MATRIX_SOLID_COLOR);
+// Colour keys tweak hue/sat/val only, so the rainbow animation keeps running.
+static void tint(uint8_t h, uint8_t s, uint8_t v) {
     rgb_matrix_sethsv(h, s, v);
+}
+
+// Forces the rainbow at boot so a solid colour saved in EEPROM cannot stick.
+void keyboard_post_init_user(void) {
+    rgb_matrix_mode_noeeprom(RGB_MATRIX_DEFAULT_MODE);
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -112,10 +117,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     if (!record->event.pressed) return true;
     switch (keycode) {
-        case CLR_GREEN:  solid(HSV_GREEN);  return false;
-        case CLR_BLUE:   solid(HSV_BLUE);   return false;
-        case CLR_ORANGE: solid(HSV_ORANGE); return false;
-        case CLR_SOLID:  rgb_matrix_mode(RGB_MATRIX_SOLID_COLOR); return false;
+        case CLR_GREEN:  tint(HSV_GREEN);  return false;
+        case CLR_BLUE:   tint(HSV_BLUE);   return false;
+        case CLR_ORANGE: tint(HSV_ORANGE); return false;
+        case CLR_SOLID:  rgb_matrix_mode(RGB_MATRIX_DEFAULT_MODE); return false;
     }
     return true;
 }
